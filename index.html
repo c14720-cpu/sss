@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B1F3A">
+<title>GI Loading Scanner V5</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header id="appHeader" class="hidden">
+  <div>
+    <h1>GI Loading Scanner</h1>
+    <p id="headerRole"></p>
+  </div>
+  <button class="btn outline-gold small" onclick="logout()">Logout</button>
+</header>
+
+<main>
+<section id="roleSelect" class="view active">
+  <div class="login-shell">
+    <div class="brand-block">
+      <div class="logo-mark">GI</div>
+      <h1>GI Loading Scanner</h1>
+      <p>Outbound Loading & Digital Manifest</p>
+    </div>
+    <div class="role-grid">
+      <button class="role-card admin-card" onclick="openLogin('admin')">
+        <span class="role-icon">🛠️</span>
+        <strong>Admin Login</strong>
+        <small>管理层登录</small>
+      </button>
+      <button class="role-card user-card" onclick="openLogin('user')">
+        <span class="role-icon">📦</span>
+        <strong>User Login</strong>
+        <small>普通员工登录</small>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="loginView" class="view">
+  <div class="login-shell">
+    <div class="brand-block">
+      <div class="logo-mark">GI</div>
+      <h1 id="loginTitle">Login</h1>
+      <p id="loginSubtitle"></p>
+    </div>
+    <form id="loginForm" class="panel login-form">
+      <label>Username｜用户名
+        <input id="loginUsername" autocomplete="username" required>
+      </label>
+      <label>Password｜密码
+        <input id="loginPassword" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="btn gold full" type="submit">Login</button>
+      <button class="btn ghost full" type="button" onclick="showView('roleSelect')">Back</button>
+      <p id="loginError" class="error-text"></p>
+    </form>
+  </div>
+</section>
+
+<section id="adminDashboard" class="view">
+  <div class="title">
+    <div><h2>Admin Dashboard</h2><p>管理层控制台</p></div>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="showView('adminUsers')">Users</button>
+      <button class="btn ghost" onclick="showView('courierRulesView')">Courier Rules</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><span>Open Sessions</span><strong id="adminOpen">0</strong></div>
+    <div class="stat"><span>Completed</span><strong id="adminCompleted">0</strong></div>
+    <div class="stat"><span>Total Scanned</span><strong id="adminScanned">0</strong></div>
+    <div class="stat danger"><span>Exceptions</span><strong id="adminExceptions">0</strong></div>
+  </div>
+
+  <div class="panel bay-card">
+    <div>
+      <span>Loading Bay 1</span>
+      <strong id="bayStatus">AVAILABLE</strong>
+      <small id="bayDetail">No active loading</small>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Search AWB</h3>
+      <button class="btn ghost small" onclick="exportAllCSV()">Export CSV</button>
+    </div>
+    <div class="search-row">
+      <input id="awbSearchInput" placeholder="Enter AWB / Tracking Number">
+      <button class="btn gold" onclick="searchAwb()">Search</button>
+    </div>
+    <div id="awbSearchResult"></div>
+  </div>
+
+  <div class="panel">
+    <h3>All Loading Sessions</h3>
+    <div id="adminSessionList" class="list"></div>
+  </div>
+</section>
+
+<section id="adminUsers" class="view">
+  <div class="title">
+    <div><h2>User Management</h2><p>普通用户管理</p></div>
+    <button class="btn ghost" onclick="showView('adminDashboard')">Back</button>
+  </div>
+
+  <form id="addUserForm" class="panel form">
+    <label>Username
+      <input id="newUsername" required>
+    </label>
+    <label>Password
+      <input id="newPassword" required>
+    </label>
+    <label>Display Name
+      <input id="newDisplayName" required>
+    </label>
+    <button class="btn gold full" type="submit">Add User</button>
+  </form>
+
+  <div class="panel">
+    <h3>Existing Users</h3>
+    <div id="userList" class="list"></div>
+  </div>
+</section>
+
+<section id="courierRulesView" class="view">
+  <div class="title">
+    <div><h2>Courier Recognition Rules</h2><p>快递自动识别规则</p></div>
+    <button class="btn ghost" onclick="showView('adminDashboard')">Back</button>
+  </div>
+
+  <div class="panel">
+    <p class="hint">These rules use AWB prefixes. Admin can update them when a courier changes format.</p>
+    <div id="courierRuleList" class="list"></div>
+  </div>
+</section>
+
+<section id="userHome" class="view">
+  <div class="title">
+    <div><h2>User Dashboard</h2><p id="welcomeUser">员工操作页面</p></div>
+    <button class="btn gold" onclick="showView('loadingChecklist')">+ New Loading</button>
+  </div>
+
+  <div class="stats user-stats">
+    <div class="stat"><span>My Open</span><strong id="userOpen">0</strong></div>
+    <div class="stat"><span>My Completed</span><strong id="userCompleted">0</strong></div>
+    <div class="stat"><span>My Scanned</span><strong id="userScanned">0</strong></div>
+  </div>
+
+  <div class="panel">
+    <h3>My Sessions</h3>
+    <div id="userSessionList" class="list"></div>
+  </div>
+</section>
+
+<section id="loadingChecklist" class="view">
+  <div class="title">
+    <div><h2>Pre-Loading Checklist</h2><p>装车前检查</p></div>
+    <button class="btn ghost" onclick="showView('userHome')">Back</button>
+  </div>
+
+  <div class="panel checklist">
+    <label><input type="checkbox" class="check-item"> Lorry parked outside the fence｜货车停在篱笆外</label>
+    <label><input type="checkbox" class="check-item"> Driver is present｜司机已到场</label>
+    <label><input type="checkbox" class="check-item"> Courier shipping note is ready｜Shipping Note 已准备</label>
+    <label><input type="checkbox" class="check-item"> Parcels are pre-sorted by courier｜包裹已按快递分类</label>
+    <label><input type="checkbox" class="check-item"> Release area is clear｜Release Zone 已清空</label>
+    <label><input type="checkbox" class="check-item"> Warehouse staff will witness courier handover｜仓库员工会在场监督交接</label>
+    <button class="btn gold" onclick="continueFromChecklist()">Continue</button>
+  </div>
+</section>
+
+<section id="createSession" class="view">
+  <div class="title">
+    <div><h2>New Loading Session</h2><p>建立装车批次</p></div>
+    <button class="btn ghost" onclick="showView('loadingChecklist')">Back</button>
+  </div>
+
+  <form id="createForm" class="panel form">
+    <label>Expected Quantity｜预计数量（可选）
+      <input id="expectedQty" type="number" min="1" placeholder="Leave blank if unknown">
+    </label>
+
+    <label>Driver Name
+      <input id="driverName">
+    </label>
+
+    <label>Vehicle Number
+      <input id="vehicleNo">
+    </label>
+
+    <label>Zone
+      <select id="zone">
+        <option>Zone A - Shopee</option>
+        <option>Zone B</option>
+        <option>Zone C</option>
+        <option>Zone D</option>
+        <option>Zone F - Release</option>
+      </select>
+    </label>
+
+    <label class="full">Shipping Note / Manifest No.
+      <input id="shippingNoteNo">
+    </label>
+
+    <button class="btn gold full" type="submit">Create & Open Camera</button>
+  </form>
+</section>
+
+<section id="scannerView" class="view">
+  <div class="scanner-top">
+    <button class="btn ghost" onclick="stopCamera();showView('userHome')">← Back</button>
+    <div class="session-label">
+      <strong id="sessionId"></strong>
+      <span id="sessionCourier"></span>
+    </div>
+    <button class="btn danger-btn" onclick="requestComplete()">Complete</button>
+  </div>
+
+  <div class="counter-card">
+    <span>SCANNED</span>
+    <strong id="counterDisplay">0</strong>
+    <div id="missingText">No expected quantity set</div>
+  </div>
+
+  <div class="camera-wrap">
+    <video id="video" playsinline autoplay muted></video>
+    <div class="scan-frame">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="scan-line"></div>
+    </div>
+    <div id="cameraMessage">Scan first parcel to detect courier</div>
+  </div>
+
+  <div id="scanAlert" class="alert neutral">Ready to scan</div>
+
+  <div class="scanner-buttons">
+    <button id="startBtn" class="btn navy" onclick="startCamera()">Start Camera</button>
+    <button id="torchBtn" class="btn ghost" onclick="toggleTorch()">Torch</button>
+    <button class="btn ghost" onclick="undoLast()">Undo Last</button>
+  </div>
+
+  <div class="panel compact">
+    <h3>Latest Scans</h3>
+    <div id="latestScans" class="latest"></div>
+  </div>
+</section>
+
+<section id="completeSummary" class="view">
+  <div class="title">
+    <div><h2>Loading Summary</h2><p>完成装车确认</p></div>
+    <button class="btn ghost" onclick="showView('scannerView')">Continue Scanning</button>
+  </div>
+
+  <div class="panel" id="summaryContent"></div>
+
+  <div class="panel">
+    <label class="photo-label">Photo Proof｜装车照片
+      <input id="proofPhoto" type="file" accept="image/*" capture="environment">
+    </label>
+    <img id="proofPreview" class="proof-preview hidden" alt="Proof preview">
+  </div>
+
+  <div class="panel">
+    <h3>Courier Signature｜快递签名</h3>
+    <canvas id="signatureCanvas" width="700" height="220"></canvas>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="clearSignature()">Clear Signature</button>
+      <button class="btn gold" onclick="confirmComplete()">Confirm Complete</button>
+    </div>
+  </div>
+</section>
+
+<section id="manifestView" class="view">
+  <div class="title">
+    <div><h2>GI Digital Manifest</h2><p>GI 数码装车交接单</p></div>
+    <button class="btn ghost" onclick="backFromManifest()">Back</button>
+  </div>
+  <div id="manifestPaper" class="manifest-paper"></div>
+  <div class="actions">
+    <button class="btn gold" onclick="window.print()">Print / Save PDF</button>
+    <button class="btn ghost" onclick="exportCurrentCSV()">Export CSV</button>
+  </div>
+</section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
